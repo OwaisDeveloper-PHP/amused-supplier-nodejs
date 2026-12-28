@@ -5,7 +5,8 @@
 </div>
 
 <form method="GET" class="toolbar">
-    <input class="input grow" type="text" name="q" value="<%= query.q || '' %>" placeholder="Search reference, seller, e-mail or model…">
+    <!-- <input class="input grow" type="text" name="q" value="<%#= query.q || '' %>" placeholder="Search reference, seller, e-mail or model…"> -->
+    <input class="input grow" type="text" name="q" value="<%= query.q || '' %>" placeholder="Search reference, AMS ref, seller, e-mail or model…">
     <select class="select" name="status" onchange="this.form.submit()">
         <option value="">All statuses</option>
         <% [['pending','Pending'],['approved','Approved'],['rejected','Rejected']].forEach(([val, lbl]) => { %>
@@ -32,14 +33,22 @@
 <% } else { %>
     <div class="grid-cards">
         <% submissions.forEach(s => { %>
-            <% const cover = (s.photos || [])[0]; const count = s.allPhotos.length + (s.walkthroughVideo ? 1 : 0); %>
+            <%# const cover = (s.photos || [])[0]; const count = s.allPhotos.length + (s.walkthroughVideo ? 1 : 0); %>
+            <% const cover = (s.photos || [])[0]; const coverUrl = s.primaryImageUrl || (cover && cover.url); const count = s.allPhotos.length + (s.walkthroughVideo ? 1 : 0) + (s.receiptUrl ? 1 : 0); %>
             <div class="sub-card">
                 <div class="sub-card__media">
                     <span class="sub-card__badge badge badge--<%= s.statusColor %>"><%= s.status.charAt(0).toUpperCase() + s.status.slice(1) %></span>
-                    <% if (cover) { %>
-                        <img src="<%= cover.url %>" alt="<%= s.brand %>"
+                    <!-- <%# if (cover) { %>
+                        <img src="<%#= cover.url %>" alt="<%#= s.brand %>"
                              onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
-                        <div class="placeholder" style="display:none;"><%= cover.name || 'Image' %><br><small>preview unavailable</small></div>
+                        <div class="placeholder" style="display:none;"><%#= cover.name || 'Image' %><br><small>preview unavailable</small></div>
+                    <%# } else { %>
+                        <div class="placeholder">No photo</div>
+                    <%# } %> -->
+                    <% if (coverUrl) { %>
+                        <img src="<%= coverUrl %>" alt="<%= s.brand || 'Item' %>"
+                             onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+                        <div class="placeholder" style="display:none;"><%= (cover && cover.name) || 'Image' %><br><small>preview unavailable</small></div>
                     <% } else { %>
                         <div class="placeholder">No photo</div>
                     <% } %>

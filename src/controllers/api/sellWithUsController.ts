@@ -3,6 +3,7 @@ import { Request, Response } from 'express';
 import { Prisma } from '@prisma/client';
 import { prisma } from '../../db';
 import { extractContactPayload } from '../../utils/contactPayload';
+import { extractV5Metadata } from '../../utils/sellWithUsMetadata';
 
 const REQUIRED_FIELDS = ['First_Name', 'Last_Name', 'Selected_Category', 'Selected_Brand'];
 
@@ -84,6 +85,10 @@ export async function submit(req: Request, res: Response) {
   const minimumPrice =
     minimumPriceRaw && !Number.isNaN(Number(minimumPriceRaw)) ? Number(minimumPriceRaw) : null;
 
+  const photos = buildPhotos(contact, PHOTO_FIELDS);
+  const extraPhotos = buildPhotos(contact, EXTRA_PHOTO_FIELDS);
+  const v5Metadata = extractV5Metadata(body, contact, photos, extraPhotos);
+
   const data = {
     category: contact.Selected_Category || null,
     brand: contact.Selected_Brand || null,
@@ -97,13 +102,21 @@ export async function submit(req: Request, res: Response) {
     wherePurchased: contact.Where_Purchased || null,
     notes: contact.Item_Notes || null,
     minimumPrice,
-    photos: buildPhotos(contact, PHOTO_FIELDS),
-    extraPhotos: buildPhotos(contact, EXTRA_PHOTO_FIELDS),
+    // photos: buildPhotos(contact, PHOTO_FIELDS),
+    // extraPhotos: buildPhotos(contact, EXTRA_PHOTO_FIELDS),
+    photos,
+    extraPhotos,
     walkthroughVideo: contact.Walkthrough_Video_URL || null,
     visibleWear: splitMultiValue(contact.Visible_Wear),
     repairs: contact.Repairs || null,
     preference: contact.Preference || null,
     additionalInfo: contact.Additional || null,
+    proofOfPurchase: v5Metadata.proofOfPurchase,
+    receiptUrl: v5Metadata.receiptUrl,
+    modelUnsure: v5Metadata.modelUnsure,
+    newsletterOptIn: v5Metadata.newsletterOptIn,
+    clientReference: v5Metadata.clientReference,
+    imageUrl: v5Metadata.imageUrl,
     firstName: contact.First_Name || null,
     lastName: contact.Last_Name || null,
     countryCode: contact.Country_Code || null,
@@ -119,11 +132,18 @@ export async function submit(req: Request, res: Response) {
     const reference = generateReference();
     try {
       const submission = await prisma.sellWithUsSubmission.create({ data: { ...data, reference } });
+      // return res.status(201).json({
+      //   success: true,
+      //   message: 'Submission received.',
+      //   reference: submission.reference,
+      //   id: submission.id,
+      // });
       return res.status(201).json({
         success: true,
         message: 'Submission received.',
         reference: submission.reference,
         id: submission.id,
+        image_url: submission.imageUrl ?? null,
       });
     } catch (error: any) {
       if (error?.code === 'P2002') continue; // reference collision, retry with a new one

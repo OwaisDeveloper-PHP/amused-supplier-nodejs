@@ -18,52 +18,63 @@ POST /api/sell-with-us
   authenticates by other means).
 - Accepts either `Content-Type: application/json` or
   `application/x-www-form-urlencoded`. (Do **not** use `multipart/form-data` —
-  there's no file-upload middleware wired up; photo/video fields are expected
-  to already be hosted URLs, e.g. from Cloudinary, as in the sample payload.)
+  there's no file-upload middleware wired up; photo/video/receipt fields are
+  expected to already be hosted URLs, e.g. from Cloudinary.)
 
-## Request body
+## Request body (V5 Payload)
 
-The form posts fields using bracket notation, mirroring the storefront form's
-native field names (same shape whether nested as `contact: {...}` via
-url-encoded forms, or flat `"contact[Field]"` keys via raw JSON):
+The V5 storefront form posts 31 flat bracket-notation keys (also supports
+nested `contact: {...}` via url-encoded forms):
 
 ```json
 {
   "form_type": "contact",
   "utf8": "✓",
-  "contact[Selected_Category]": "Bags & Small Leather Goods",
-  "contact[Selected_Brand]": "Dior",
-  "contact[Item_Condition]": "Brand New",
-  "contact[Item_Inclusions]": "Authenticity Card",
+  "contact[Selected_Category]": "Bags",
+  "contact[Selected_Brand]": "Chanel",
   "contact[Item_Model]": "Classic Flap",
-  "contact[Item_Colour]": "Black",
-  "contact[Item_Size]": "Large",
-  "contact[Item_Material]": "Calfskin leather",
-  "contact[Year_Purchased]": "2025",
-  "contact[Item_Notes]": "Describe anything else — wear, alterations, or special features",
-  "contact[Photo_Front_URL]": "https://res.cloudinary.com/.../front.jpg",
-  "contact[Photo_Back_URL]": "https://res.cloudinary.com/.../back.jpg",
-  "contact[Photo_Sides_URL]": "https://res.cloudinary.com/.../sides.jpg",
-  "contact[Photo_Hardware_URL]": "https://res.cloudinary.com/.../hardware.jpg",
-  "contact[Photo_Interior_URL]": "https://res.cloudinary.com/.../interior.jpg",
-  "contact[Photo_Serial_Code_URL]": "https://res.cloudinary.com/.../serial.jpg",
-  "contact[Photo_Inclusions_URL]": "",
-  "contact[Photo_Wear_Marks_URL]": "https://res.cloudinary.com/.../wear.jpg",
-  "contact[Photo_Extra_URL]": "",
-  "contact[Photo_Strap_URL]": "",
-  "contact[Walkthrough_Video_URL]": "",
-  "contact[Minimum_Price_Accepted]": "4587120",
-  "contact[First_Name]": "Owais",
-  "contact[Last_Name]": "Hassan",
-  "contact[Country_Code]": "+966",
-  "contact[Phone_Number]": "5545789",
-  "contact[email]": "owais.hassan@nextgeni.com",
-  "contact[City]": "Dammam / Khobar",
-  "contact[IBAN]": "PK40MEZN0000001123456702",
-  "contact[Referral_Source]": "Friend / Referral",
+  "contact[Year_Purchased]": "3–5 years ago",
+  "contact[Where_Purchased]": "Department store",
+  "contact[Item_Condition]": "Brand New",
+  "contact[Visible_Wear]": "Leather wear",
+  "contact[Repairs]": "No",
+  "contact[Item_Inclusions]": "Original box, Dust bag",
+  "contact[Minimum_Price_Accepted]": "25000",
+  "contact[Preference]": "A balance of both",
+  "contact[Additional]": "Light wear on bottom corners.",
+  "contact[Item_Notes]": "Proof of purchase: Yes | Receipt URL: https://res.cloudinary.com/example/image/upload/v1700000000/receipt.jpg | Newsletter opt-in: Yes | Submission ref: AMS-VKK4-132",
+  "contact[First_Name]": "Noura",
+  "contact[Last_Name]": "Alharbi",
+  "contact[Phone_Number]": "+966 55 123 4567",
+  "contact[email]": "noura@example.com",
+  "contact[Photo_Front_URL]": "https://res.cloudinary.com/example/image/upload/v1700000000/blob_front.jpg",
+  "contact[Photo_Back_URL]": "https://res.cloudinary.com/example/image/upload/v1700000000/blob_back.jpg",
+  "contact[Photo_Interior_URL]": "https://res.cloudinary.com/example/image/upload/v1700000000/blob_interior.jpg",
+  "contact[Photo_Hardware_URL]": "https://res.cloudinary.com/example/image/upload/v1700000000/blob_hardware.jpg",
+  "contact[Photo_Serial_Code_URL]": "https://res.cloudinary.com/example/image/upload/v1700000000/blob_serial.jpg",
+  "contact[Photo_Wear_Marks_URL]": "https://res.cloudinary.com/example/image/upload/v1700000000/blob_wear.jpg",
+  "contact[Photo_Sides_URL]": "",
+  "contact[Walkthrough_Video_URL]": "https://res.cloudinary.com/example/video/upload/v1700000000/video.mp4",
+  "contact[City]": "",
+  "contact[Referral_Source]": "",
+  "contact[IBAN]": "",
   "h-captcha-response": ""
 }
 ```
+
+### Optional standalone metadata keys
+
+In addition to parsing ` | `-delimited pairs from `contact[Item_Notes]`, the
+endpoint accepts these optional keys either at the top level or inside
+`contact[...]` (standalone non-empty values take priority over packed
+`Item_Notes`):
+
+- `proof_of_purchase` (`"Yes"` | `"No"`)
+- `receipt_url` (HTTP/HTTPS URL to receipt image or PDF)
+- `model_unsure` (`boolean` or `"Yes"` | `"No"`)
+- `newsletter_opt_in` (`boolean` or `"Yes"` | `"No"`)
+- `submission_ref` (client reference, e.g. `"AMS-VKK4-132"`)
+- `image_url` (primary display image URL — never a PDF; falls back to `photos[0]` or an image `receipt_url`)
 
 ### Required fields
 
@@ -75,32 +86,44 @@ The request is rejected with `422` if any of these are missing/blank:
 - `contact[Selected_Brand]`
 - At least one of `contact[email]` or `contact[Phone_Number]`
 
-Everything else is optional.
+Everything else is optional. Category and brand values are unvalidated strings
+(supporting `"Something else"` and custom `"Other"` brand entries).
 
 ### Field mapping
 
-| Payload key                          | Column (`sell_with_us_submissions`) |
-|---------------------------------------|--------------------------------------|
-| `contact[Selected_Category]`          | `category`                           |
-| `contact[Selected_Brand]`             | `brand`                              |
-| `contact[Item_Condition]`             | `condition`                          |
-| `contact[Item_Inclusions]`            | `inclusions`                         |
-| `contact[Item_Model]`                 | `model`                              |
-| `contact[Item_Colour]`                | `colour`                             |
-| `contact[Item_Size]`                  | `size`                               |
-| `contact[Item_Material]`              | `material`                           |
-| `contact[Year_Purchased]`              | `year_purchased`                     |
-| `contact[Item_Notes]`                 | `notes`                              |
-| `contact[Minimum_Price_Accepted]`      | `minimum_price` (numeric)             |
-| `contact[Walkthrough_Video_URL]`      | `walkthrough_video`                  |
-| `contact[First_Name]` / `Last_Name`   | `first_name` / `last_name`           |
-| `contact[Country_Code]` / `Phone_Number` | `country_code` / `phone`          |
-| `contact[email]`                      | `email`                              |
-| `contact[City]`                       | `city`                               |
-| `contact[IBAN]`                       | `iban`                               |
-| `contact[Referral_Source]`            | `referral_source`                    |
+| Payload key / source | Column (`sell_with_us_submissions`) |
+|---|---|
+| `contact[Selected_Category]` | `category` |
+| `contact[Selected_Brand]` | `brand` |
+| `contact[Item_Condition]` | `condition` |
+| `contact[Item_Inclusions]` | `inclusions` |
+| `contact[Item_Model]` | `model` |
+| `contact[Item_Colour]` *(legacy V4)* | `colour` |
+| `contact[Item_Size]` *(legacy V4)* | `size` |
+| `contact[Item_Material]` *(legacy V4)* | `material` |
+| `contact[Year_Purchased]` | `year_purchased` |
+| `contact[Where_Purchased]` | `where_purchased` |
+| `contact[Visible_Wear]` | `visible_wear` (JSON array split on `,`) |
+| `contact[Repairs]` | `repairs` |
+| `contact[Preference]` | `preference` |
+| `contact[Additional]` | `additional_info` |
+| `contact[Item_Notes]` | `notes` (raw text) + extracts V5 metadata below |
+| `proof_of_purchase` / `Item_Notes` | `proof_of_purchase` (`"Yes"` \| `"No"`) |
+| `receipt_url` / `Item_Notes` | `receipt_url` |
+| `model_unsure` / `Item_Notes` | `model_unsure` (`boolean`) |
+| `newsletter_opt_in` / `Item_Notes` | `newsletter_opt_in` (`boolean`) |
+| `submission_ref` / `Item_Notes` | `client_reference` |
+| `image_url` / fallback photo | `image_url` (non-PDF image URL or `null`) |
+| `contact[Minimum_Price_Accepted]` | `minimum_price` (numeric) |
+| `contact[Walkthrough_Video_URL]` | `walkthrough_video` |
+| `contact[First_Name]` / `Last_Name` | `first_name` / `last_name` |
+| `contact[Country_Code]` / `Phone_Number` | `country_code` / `phone` |
+| `contact[email]` | `email` |
+| `contact[City]` | `city` |
+| `contact[IBAN]` | `iban` |
+| `contact[Referral_Source]` | `referral_source` |
 | `contact[Photo_Front_URL]` … `Photo_Strap_URL` | `photos` (JSON array of `{ url, name }`, blank URLs skipped) |
-| `contact[Photo_Extra_URL]`            | `extra_photos` (same shape)          |
+| `contact[Photo_Extra_URL]` | `extra_photos` (same shape) |
 
 Fields not in this table (`form_type`, `utf8`, `h-captcha-response`) are used
 for request handling only and are not stored.
@@ -117,7 +140,8 @@ On create, the API also sets:
   "success": true,
   "message": "Submission received.",
   "reference": "SWU-MS4BEA3X3D098A",
-  "id": 9
+  "id": 9,
+  "image_url": "https://res.cloudinary.com/example/image/upload/v1700000000/blob_front.jpg"
 }
 ```
 
@@ -146,7 +170,8 @@ The `h-captcha-response` token is verified server-side against hCaptcha's
 `siteverify` endpoint **only if** `HCAPTCHA_SECRET` is set in `.env`. If it's
 left blank (default in `.env.example`), verification is skipped — useful for
 local development and the Postman tests below, where you won't have a real
-token. In production, set `HCAPTCHA_SECRET` to enforce it.
+token. Ensure `HCAPTCHA_SECRET` stays unset while the storefront sends an empty
+`h-captcha-response`.
 
 ## Testing with Postman
 
@@ -155,7 +180,7 @@ token. In production, set `HCAPTCHA_SECRET` to enforce it.
 2. **Headers**: `Content-Type: application/json`
 3. **Body**: select **raw** → **JSON**, and paste the sample payload above
    (or the exact one from your form's `console.log`/network tab).
-4. Hit **Send** — expect `201` with a `reference` and `id` back.
+4. Hit **Send** — expect `201` with `reference`, `id`, and `image_url` back.
 5. To test validation, remove `contact[First_Name]` (or similar) from the body
    and resend — expect `422` with a `fields` array listing what's missing.
 6. To test the form-urlencoded shape (matches an actual `<form>` submit),
@@ -165,8 +190,8 @@ token. In production, set `HCAPTCHA_SECRET` to enforce it.
 
 A ready-to-import Postman collection is included at
 [`docs/postman/sell-with-us.postman_collection.json`](postman/sell-with-us.postman_collection.json)
-with three pre-built requests: a full submission, a form-urlencoded
-submission, and a missing-fields validation case. Import it via
+with pre-built requests covering the V5 payload, standalone metadata fields,
+form-urlencoded submission, and missing-fields validation. Import it via
 **Postman → Import → File**, then set the collection variable `baseUrl`
 (defaults to `http://localhost:3000`).
 
@@ -174,7 +199,6 @@ submission, and a missing-fields validation case. Import it via
 
 Submissions land in `sell_with_us_submissions` and immediately show up in the
 admin console under **Consignment → Sell With Us Entries**
-(`GET /submissions`, requires login), where they can be approved/rejected,
-assigned to a supplier, and have the approval e-mail sent — no changes were
-needed there since this API writes to the same table/shape the console
-already expects.
+(`GET /submissions`, requires login), where they can be searched by either
+`SWU-...` or `AMS-...` references, approved/rejected, assigned to a supplier,
+and emailed.

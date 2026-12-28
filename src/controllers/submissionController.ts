@@ -7,18 +7,62 @@ import { sendMail, mailDriverLabel } from '../services/mailer';
 import { paginationMeta } from '../utils/pagination';
 import { renderToHtml } from '../utils/renderView';
 import { renderPage } from '../utils/renderPage';
-import { allPhotos, fullName, fullPhone, isApproved, statusColor, visibleWearList, whatsappNumber } from '../utils/submission';
+import {
+  allPhotos,
+  fullName,
+  fullPhone,
+  isApproved,
+  isNoneOnlyWear,
+  resolveSubmissionMetadata,
+  statusColor,
+  visibleWearList,
+  whatsappNumber,
+} from '../utils/submission';
 
-function decorate<T extends { firstName: string | null; lastName: string | null; countryCode: string | null; phone: string | null; photos: unknown; extraPhotos: unknown; visibleWear: unknown; status: string }>(
-  s: T
-) {
+// function decorate<T extends { firstName: string | null; lastName: string | null; countryCode: string | null; phone: string | null; photos: unknown; extraPhotos: unknown; visibleWear: unknown; status: string }>(
+//   s: T
+// ) {
+//   return {
+//     ...s,
+//     fullName: fullName(s),
+//     fullPhone: fullPhone(s),
+//     whatsappNumber: whatsappNumber(s),
+//     allPhotos: allPhotos(s),
+//     visibleWearList: visibleWearList(s),
+//     isApproved: isApproved(s),
+//     statusColor: statusColor(s.status),
+//   };
+// }
+function decorate<
+  T extends {
+    firstName: string | null;
+    lastName: string | null;
+    countryCode: string | null;
+    phone: string | null;
+    photos: unknown;
+    extraPhotos: unknown;
+    visibleWear: unknown;
+    status: string;
+    notes: string | null;
+    proofOfPurchase: string | null;
+    receiptUrl: string | null;
+    modelUnsure: boolean;
+    newsletterOptIn: boolean;
+    clientReference: string | null;
+    imageUrl: string | null;
+  }
+>(s: T) {
+  const wearList = visibleWearList(s);
+  const v5Meta = resolveSubmissionMetadata(s);
   return {
     ...s,
+    ...v5Meta,
     fullName: fullName(s),
     fullPhone: fullPhone(s),
     whatsappNumber: whatsappNumber(s),
     allPhotos: allPhotos(s),
-    visibleWearList: visibleWearList(s),
+    visibleWearList: wearList,
+    isNoneOnlyWear: isNoneOnlyWear(wearList),
     isApproved: isApproved(s),
     statusColor: statusColor(s.status),
   };
@@ -36,12 +80,21 @@ export async function index(req: Request, res: Response) {
   if (status) where.status = status;
   if (brand) where.brand = brand;
   if (q) {
+    // where.OR = [
+    //   { reference: { contains: q, mode: 'insensitive' } },
+    //   { firstName: { contains: q, mode: 'insensitive' } },
+    //   { lastName: { contains: q, mode: 'insensitive' } },
+    //   { email: { contains: q, mode: 'insensitive' } },
+    //   { model: { contains: q, mode: 'insensitive' } },
+    // ];
     where.OR = [
       { reference: { contains: q, mode: 'insensitive' } },
+      { clientReference: { contains: q, mode: 'insensitive' } },
       { firstName: { contains: q, mode: 'insensitive' } },
       { lastName: { contains: q, mode: 'insensitive' } },
       { email: { contains: q, mode: 'insensitive' } },
       { model: { contains: q, mode: 'insensitive' } },
+      { notes: { contains: q, mode: 'insensitive' } },
     ];
   }
 
