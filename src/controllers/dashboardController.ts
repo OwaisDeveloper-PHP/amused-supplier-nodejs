@@ -3,7 +3,8 @@ import { prisma } from '../db';
 import { renderPage } from '../utils/renderPage';
 
 export async function index(req: Request, res: Response) {
-  const [total, pending, approved, rejected, pushed, suppliers, activeSuppliers, productsSyncedSum, byBrand, recent] =
+  // const [total, pending, approved, rejected, pushed, suppliers, activeSuppliers, productsSyncedSum, byBrand, recent] =
+  const [total, pending, approved, rejected, pushed, suppliers, activeSuppliers, productsSyncedSum, approvedValueSum, byBrand, recent] =
     await Promise.all([
       prisma.sellWithUsSubmission.count(),
       prisma.sellWithUsSubmission.count({ where: { status: 'pending' } }),
@@ -13,6 +14,10 @@ export async function index(req: Request, res: Response) {
       prisma.supplier.count(),
       prisma.supplier.count({ where: { status: 'active' } }),
       prisma.supplier.aggregate({ _sum: { productsSynced: true } }),
+      prisma.sellWithUsSubmission.aggregate({
+        _sum: { minimumPrice: true },
+        where: { status: 'approved' },
+      }),
       prisma.sellWithUsSubmission.groupBy({
         by: ['brand'],
         _count: { brand: true },
@@ -31,6 +36,7 @@ export async function index(req: Request, res: Response) {
     suppliers,
     activeSuppliers,
     productsSynced: productsSyncedSum._sum.productsSynced ?? 0,
+    approvedValue: Number(approvedValueSum._sum.minimumPrice ?? 0),
   };
 
   const byBrandView = byBrand.map((b) => ({ brand: b.brand, total: b._count.brand }));
