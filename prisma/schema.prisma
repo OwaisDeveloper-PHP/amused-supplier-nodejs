@@ -68,6 +68,12 @@ model SellWithUsSubmission {
   repairs           String?
   preference        String?
   additionalInfo    String?   @map("additional_info")
+  proofOfPurchase   String?   @map("proof_of_purchase")
+  receiptUrl        String?   @map("receipt_url")
+  modelUnsure       Boolean   @default(false) @map("model_unsure")
+  newsletterOptIn   Boolean   @default(false) @map("newsletter_opt_in")
+  clientReference   String?   @map("client_reference")
+  imageUrl          String?   @map("image_url")
   firstName         String?   @map("first_name")
   lastName          String?   @map("last_name")
   countryCode       String?   @map("country_code")

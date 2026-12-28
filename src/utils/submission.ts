@@ -1,4 +1,7 @@
-type Photo = { url: string; name?: string; type?: string };
+import { isPdfUrl, parsePackedItemNotes, PhotoEntry, resolvePrimaryImageUrl, safeHttpUrl } from './sellWithUsMetadata';
+
+// type Photo = { url: string; name?: string; type?: string };
+type Photo = PhotoEntry;
 
 export function fullName(s: { firstName: string | null; lastName: string | null }): string {
   const name = `${s.firstName ?? ''} ${s.lastName ?? ''}`.trim();
@@ -23,6 +26,42 @@ export function allPhotos(s: { photos: unknown; extraPhotos: unknown }): Photo[]
 
 export function visibleWearList(s: { visibleWear: unknown }): string[] {
   return Array.isArray(s.visibleWear) ? (s.visibleWear as string[]) : [];
+}
+
+export function isNoneOnlyWear(wearList: string[]): boolean {
+  return (
+    wearList.length > 0 &&
+    wearList.every((item) => ['none', 'none of the above'].includes(item.trim().toLowerCase()))
+  );
+}
+
+/** Resolves V5 metadata from dedicated columns with read-time fallback for older packed `notes`. */
+export function resolveSubmissionMetadata(s: {
+  notes: string | null;
+  proofOfPurchase: string | null;
+  receiptUrl: string | null;
+  modelUnsure: boolean;
+  newsletterOptIn: boolean;
+  clientReference: string | null;
+  imageUrl: string | null;
+  photos: unknown;
+  extraPhotos: unknown;
+}) {
+  const packed = parsePackedItemNotes(s.notes);
+  const receiptUrl = safeHttpUrl(s.receiptUrl) ?? packed.receiptUrl;
+  const photos = Array.isArray(s.photos) ? (s.photos as Photo[]) : [];
+  const extraPhotos = Array.isArray(s.extraPhotos) ? (s.extraPhotos as Photo[]) : [];
+
+  return {
+    proofOfPurchase: s.proofOfPurchase ?? packed.proofOfPurchase,
+    receiptUrl,
+    receiptIsPdf: isPdfUrl(receiptUrl),
+    modelUnsure: Boolean(s.modelUnsure || packed.modelUnsure),
+    newsletterOptIn: Boolean(s.newsletterOptIn || packed.newsletterOptIn),
+    clientReference: s.clientReference ?? packed.clientReference,
+    remainingNotes: packed.remainingNotes,
+    primaryImageUrl: resolvePrimaryImageUrl(s.imageUrl, photos, extraPhotos, receiptUrl),
+  };
 }
 
 export function isApproved(s: { status: string }): boolean {

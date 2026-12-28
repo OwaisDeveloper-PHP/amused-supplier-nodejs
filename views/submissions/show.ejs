@@ -19,7 +19,8 @@
 <div class="two-col">
     <div style="display:flex;flex-direction:column;gap:22px;">
         <div class="card">
-            <% const mediaLabel = submission.allPhotos.length + ' photos' + (submission.walkthroughVideo ? ', 1 video' : ''); %>
+            <%# const mediaLabel = submission.allPhotos.length + ' photos' + (submission.walkthroughVideo ? ', 1 video' : ''); %>
+            <% const mediaLabel = submission.allPhotos.length + ' photos' + (submission.walkthroughVideo ? ', 1 video' : '') + (submission.receiptUrl ? ', 1 receipt' : ''); %>
             <div class="card__head"><h2>Media (<%= mediaLabel %>)</h2></div>
             <div class="card__body">
                 <% if (submission.walkthroughVideo) { %>
@@ -54,6 +55,45 @@
                         <% }) %>
                     <% } %>
                 </div>
+
+                <hr class="divider">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;">
+                    <div class="k muted" style="font-size:12px;">Proof of purchase receipt</div>
+                    <% if (submission.proofOfPurchase) { %>
+                        <span class="badge badge--<%= submission.proofOfPurchase === 'Yes' ? 'success' : 'muted' %>"><%= submission.proofOfPurchase %></span>
+                    <% } %>
+                </div>
+                <% if (submission.receiptUrl) { %>
+                    <% if (submission.receiptIsPdf) { %>
+                        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#faf9f7;">
+                            <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--teal-600)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none;">
+                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                                    <path d="M14 2v6h6"/>
+                                    <path d="M9 15h6"/>
+                                    <path d="M9 11h6"/>
+                                </svg>
+                                <div style="min-width:0;">
+                                    <div style="font-weight:600;font-size:13px;">Receipt Document (PDF)</div>
+                                    <div class="muted mono" style="font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><%= submission.receiptUrl %></div>
+                                </div>
+                            </div>
+                            <a href="<%= submission.receiptUrl %>" target="_blank" rel="noopener noreferrer" class="btn btn--ghost btn--sm" style="flex:none;">Open PDF Receipt</a>
+                        </div>
+                    <% } else { %>
+                        <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+                            <a class="gallery__item" href="<%= submission.receiptUrl %>" target="_blank" rel="noopener noreferrer" style="width:110px;flex:none;" title="Open receipt image in new tab">
+                                <img src="<%= submission.receiptUrl %>" alt="Proof of purchase receipt"
+                                     onerror="this.style.display='none';this.parentElement.querySelector('.ph').style.display='flex';">
+                                <div class="ph" style="display:none;">Receipt<br><small>open link</small></div>
+                                <span class="tag">Receipt</span>
+                            </a>
+                            <a href="<%= submission.receiptUrl %>" target="_blank" rel="noopener noreferrer" class="btn btn--ghost btn--sm">Open Receipt Image</a>
+                        </div>
+                    <% } %>
+                <% } else { %>
+                    <div class="muted" style="font-size:12.5px;">No receipt uploaded.</div>
+                <% } %>
             </div>
         </div>
 
@@ -61,9 +101,22 @@
             <div class="card__head"><h2>Item Details</h2></div>
             <div class="card__body">
                 <div class="spec">
-                    <% const specs = [
+                    <%# const specs = [
                         ['Brand', submission.brand], ['Category', submission.category],
                         ['Model', submission.model], ['Condition', submission.condition],
+                        ['Colour', submission.colour], ['Size', submission.size],
+                        ['Material', submission.material], ['Year purchased', submission.yearPurchased],
+                        ['Where purchased', submission.wherePurchased],
+                        ['Inclusions', submission.inclusions],
+                        ['Repairs', submission.repairs], ['Price preference', submission.preference],
+                        ['Min. price accepted', Number(submission.minimumPrice || 0).toLocaleString('en-US') + ' <svg class="riyal-symbol-svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;"><path d="m20 19.5-5.5 1.2"/><path d="M14.5 4v11.22a1 1 0 0 0 1.242.97L20 15.2"/><path d="m2.978 19.351 5.549-1.363A2 2 0 0 0 10 16V2"/><path d="M20 10 4 13.5"/></svg>'],
+                    ]; %>
+                    <% const modelDisplay = submission.modelUnsure
+                        ? (submission.model ? submission.model + ' (Unsure)' : 'Unsure (to identify)')
+                        : submission.model; %>
+                    <% const specs = [
+                        ['Brand', submission.brand], ['Category', submission.category],
+                        ['Model', modelDisplay], ['Condition', submission.condition],
                         ['Colour', submission.colour], ['Size', submission.size],
                         ['Material', submission.material], ['Year purchased', submission.yearPurchased],
                         ['Where purchased', submission.wherePurchased],
@@ -74,20 +127,40 @@
                     <% specs.forEach(([k, v]) => { %>
                         <div class="spec__row"><span class="k"><%= k %></span><span class="v"><%- v || '—' %></span></div>
                     <% }) %>
+                    <div class="spec__row"><span class="k">Proof of purchase</span><span class="v"><%= submission.proofOfPurchase || '—' %></span></div>
+                    <div class="spec__row"><span class="k">Client ref</span><span class="v mono"><%= submission.clientReference || '—' %></span></div>
                 </div>
-                <% if (submission.visibleWearList && submission.visibleWearList.length) { %>
+                <!-- <%# if (submission.visibleWearList && submission.visibleWearList.length) { %>
                     <hr class="divider">
                     <div class="k muted" style="font-size:12px;margin-bottom:8px;">Visible wear</div>
                     <div style="display:flex;flex-wrap:wrap;gap:6px;">
-                        <% submission.visibleWearList.forEach(function(w) { %>
-                            <span class="badge badge--warning"><%= w %></span>
-                        <% }) %>
+                        <%# submission.visibleWearList.forEach(function(w) { %>
+                            <span class="badge badge--warning"><%#= w %></span>
+                        <%# }) %>
                     </div>
+                <%# } %> -->
+                <% if (submission.visibleWearList && submission.visibleWearList.length) { %>
+                    <hr class="divider">
+                    <div class="k muted" style="font-size:12px;margin-bottom:8px;">Visible wear</div>
+                    <% if (submission.isNoneOnlyWear) { %>
+                        <div class="muted"><%= submission.visibleWearList.join(', ') %></div>
+                    <% } else { %>
+                        <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                            <% submission.visibleWearList.forEach(function(w) { %>
+                                <span class="badge badge--warning"><%= w %></span>
+                            <% }) %>
+                        </div>
+                    <% } %>
                 <% } %>
-                <% if (submission.notes) { %>
+                <!-- <%# if (submission.notes) { %>
                     <hr class="divider">
                     <div class="k muted" style="font-size:12px;margin-bottom:6px;">Seller notes</div>
-                    <div><%= submission.notes %></div>
+                    <div><%#= submission.notes %></div>
+                <%# } %> -->
+                <% if (submission.remainingNotes) { %>
+                    <hr class="divider">
+                    <div class="k muted" style="font-size:12px;margin-bottom:6px;">Seller notes</div>
+                    <div><%= submission.remainingNotes %></div>
                 <% } %>
                 <% if (submission.additionalInfo) { %>
                     <hr class="divider">
@@ -184,6 +257,7 @@
                     <div class="spec__row"><span class="k">City</span><span class="v"><%= submission.city %></span></div>
                     <div class="spec__row"><span class="k">IBAN</span><span class="v mono"><%= submission.iban %></span></div>
                     <div class="spec__row"><span class="k">Referral</span><span class="v"><%= submission.referralSource || '—' %></span></div>
+                    <div class="spec__row"><span class="k">Newsletter opt-in</span><span class="v"><%= submission.newsletterOptIn ? 'Yes' : 'No' %></span></div>
                 </div>
             </div>
         </div>

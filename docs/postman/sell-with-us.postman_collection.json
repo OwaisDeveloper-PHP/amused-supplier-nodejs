@@ -9,7 +9,7 @@
   ],
   "item": [
     {
-      "name": "Submit — full payload (JSON)",
+      "name": "Submit — V5 payload (JSON)",
       "request": {
         "method": "POST",
         "header": [
@@ -17,7 +17,25 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"form_type\": \"contact\",\n  \"utf8\": \"\\u2713\",\n  \"contact[Selected_Category]\": \"Bags & Small Leather Goods\",\n  \"contact[Selected_Brand]\": \"Dior\",\n  \"contact[Item_Condition]\": \"Brand New\",\n  \"contact[Item_Inclusions]\": \"Authenticity Card\",\n  \"contact[Item_Model]\": \"Classic Flap, Neverfull MM, Birkin 30, Submariner\",\n  \"contact[Item_Colour]\": \"Black\",\n  \"contact[Item_Size]\": \"Large\",\n  \"contact[Item_Material]\": \"Material\",\n  \"contact[Year_Purchased]\": \"2025\",\n  \"contact[Item_Notes]\": \"Describe anything else — wear, alterations, or special features\\n\",\n  \"contact[Photo_Front_URL]\": \"https://res.cloudinary.com/ltvb2kjr/image/upload/v1784013053/blob_trr8dn.jpg\",\n  \"contact[Photo_Back_URL]\": \"https://res.cloudinary.com/ltvb2kjr/image/upload/v1784013049/blob_efxqfg.jpg\",\n  \"contact[Photo_Sides_URL]\": \"https://res.cloudinary.com/ltvb2kjr/image/upload/v1784013061/blob_x6wjos.jpg\",\n  \"contact[Photo_Hardware_URL]\": \"https://res.cloudinary.com/ltvb2kjr/image/upload/v1784013068/blob_skfcmz.jpg\",\n  \"contact[Photo_Interior_URL]\": \"https://res.cloudinary.com/ltvb2kjr/image/upload/v1784013073/blob_sfqv0m.jpg\",\n  \"contact[Photo_Serial_Code_URL]\": \"https://res.cloudinary.com/ltvb2kjr/image/upload/v1784013079/blob_djal1w.jpg\",\n  \"contact[Photo_Inclusions_URL]\": \"\",\n  \"contact[Photo_Wear_Marks_URL]\": \"https://res.cloudinary.com/ltvb2kjr/image/upload/v1784013088/blob_jctfi2.jpg\",\n  \"contact[Photo_Extra_URL]\": \"\",\n  \"contact[Photo_Strap_URL]\": \"\",\n  \"contact[Walkthrough_Video_URL]\": \"\",\n  \"contact[Minimum_Price_Accepted]\": \"4587120\",\n  \"contact[First_Name]\": \"Owais\",\n  \"contact[Last_Name]\": \"Hassan\",\n  \"contact[Country_Code]\": \"+966\",\n  \"contact[Phone_Number]\": \"5545789\",\n  \"contact[email]\": \"owais.hassan@nextgeni.com\",\n  \"contact[City]\": \"Dammam / Khobar\",\n  \"contact[IBAN]\": \"PK40MEZN0000001123456702\",\n  \"contact[Referral_Source]\": \"Friend / Referral\",\n  \"h-captcha-response\": \"\"\n}"
+          "raw": "{\n  \"contact[Selected_Category]\": \"Bags\",\n  \"contact[Selected_Brand]\": \"Chanel\",\n  \"contact[Item_Model]\": \"Classic Flap\",\n  \"contact[Year_Purchased]\": \"3\\u20135 years ago\",\n  \"contact[Where_Purchased]\": \"Department store\",\n  \"contact[Item_Condition]\": \"Brand New\",\n  \"contact[Visible_Wear]\": \"Leather wear\",\n  \"contact[Repairs]\": \"No\",\n  \"contact[Item_Inclusions]\": \"Original box, Dust bag\",\n  \"contact[Minimum_Price_Accepted]\": \"25000\",\n  \"contact[Preference]\": \"A balance of both\",\n  \"contact[Additional]\": \"Light wear on bottom corners.\",\n  \"contact[Item_Notes]\": \"Proof of purchase: Yes | Receipt URL: https://res.cloudinary.com/example/image/upload/v1700000000/receipt.jpg | Newsletter opt-in: Yes | Submission ref: AMS-VKK4-132\",\n  \"contact[First_Name]\": \"Noura\",\n  \"contact[Last_Name]\": \"Alharbi\",\n  \"contact[Phone_Number]\": \"+966 55 123 4567\",\n  \"contact[email]\": \"noura@example.com\",\n  \"contact[Photo_Front_URL]\": \"https://res.cloudinary.com/example/image/upload/v1700000000/blob_front.jpg\",\n  \"contact[Photo_Back_URL]\": \"https://res.cloudinary.com/example/image/upload/v1700000000/blob_back.jpg\",\n  \"contact[Photo_Interior_URL]\": \"https://res.cloudinary.com/example/image/upload/v1700000000/blob_interior.jpg\",\n  \"contact[Photo_Hardware_URL]\": \"https://res.cloudinary.com/example/image/upload/v1700000000/blob_hardware.jpg\",\n  \"contact[Photo_Serial_Code_URL]\": \"https://res.cloudinary.com/example/image/upload/v1700000000/blob_serial.jpg\",\n  \"contact[Photo_Wear_Marks_URL]\": \"https://res.cloudinary.com/example/image/upload/v1700000000/blob_wear.jpg\",\n  \"contact[Photo_Sides_URL]\": \"\",\n  \"contact[Walkthrough_Video_URL]\": \"https://res.cloudinary.com/example/video/upload/v1700000000/video.mp4\",\n  \"contact[City]\": \"\",\n  \"contact[Referral_Source]\": \"\",\n  \"contact[IBAN]\": \"\",\n  \"form_type\": \"contact\",\n  \"h-captcha-response\": \"\",\n  \"utf8\": \"\\u2713\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/sell-with-us",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "sell-with-us"]
+        }
+      }
+    },
+    {
+      "name": "Submit — standalone metadata + PDF receipt (JSON)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"form_type\": \"contact\",\n  \"utf8\": \"\\u2713\",\n  \"contact[Selected_Category]\": \"Something else\",\n  \"contact[Selected_Brand]\": \"Goyard\",\n  \"contact[Item_Model]\": \"\",\n  \"contact[Year_Purchased]\": \"1\\u20133 years ago\",\n  \"contact[Where_Purchased]\": \"Online\",\n  \"contact[Item_Condition]\": \"Very Good\",\n  \"contact[Visible_Wear]\": \"None\",\n  \"contact[Repairs]\": \"No\",\n  \"contact[Item_Inclusions]\": \"Dust bag\",\n  \"contact[Preference]\": \"Getting the best possible price\",\n  \"contact[First_Name]\": \"Layla\",\n  \"contact[Last_Name]\": \"N/A\",\n  \"contact[Phone_Number]\": \"+966 50 987 6543\",\n  \"contact[email]\": \"\",\n  \"proof_of_purchase\": \"Yes\",\n  \"receipt_url\": \"https://res.cloudinary.com/example/raw/upload/v1700000000/receipt.pdf\",\n  \"model_unsure\": true,\n  \"newsletter_opt_in\": true,\n  \"submission_ref\": \"AMS-PDF1-204\",\n  \"image_url\": \"https://res.cloudinary.com/example/image/upload/v1700000000/blob_front.jpg\"\n}"
         },
         "url": {
           "raw": "{{baseUrl}}/api/sell-with-us",
@@ -39,7 +57,7 @@
             { "key": "form_type", "value": "contact" },
             { "key": "contact[Selected_Category]", "value": "Watches" },
             { "key": "contact[Selected_Brand]", "value": "Rolex" },
-            { "key": "contact[Item_Condition]", "value": "Very good" },
+            { "key": "contact[Item_Condition]", "value": "Very Good" },
             { "key": "contact[First_Name]", "value": "Jane" },
             { "key": "contact[Last_Name]", "value": "Doe" },
             { "key": "contact[email]", "value": "jane@example.com" },
